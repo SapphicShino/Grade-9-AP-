@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP 9: Economics Term 1 Ultimate Quiz Show</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #4c1d95 0%, #2563eb 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            
+            /* Kahoot Inspired Palette */
+            --color-0: #e21b3c; /* Red */
+            --color-1: #1368ce; /* Blue */
+            --color-2: #d89e00; /* Yellow */
+            --color-3: #26890c; /* Green */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 850px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Start Screen Styling */
+        .start-screen, .summary-screen {
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .btn-action {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(139, 92, 246, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        /* Top Progress Bar */
+        .header-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .progress-bar-container {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question Section */
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        /* Grid Layout for Options (Kahoot Inspired Layout) */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 100%);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .option-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.1s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .option-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+        }
+
+        .option-btn-0 { background-color: var(--color-0); }
+        .option-btn-1 { background-color: var(--color-1); }
+        .option-btn-2 { background-color: var(--color-2); }
+        .option-btn-3 { background-color: var(--color-3); }
+
+        .option-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Instant Feedback Panel */
+        .feedback-panel {
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback-panel.correct {
+            display: block;
+            background-color: #ecfdf5;
+            border: 2px solid var(--success);
+            color: #065f46;
+        }
+
+        .feedback-panel.wrong {
+            display: block;
+            background-color: #fef2f2;
+            border: 2px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .feedback-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feedback-explanation {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .btn-next {
+            float: right;
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .btn-next:hover {
+            background: #374151;
+        }
+
+        /* Overall Summary Breakdown */
+        .summary-scrollbox {
+            max-height: 450px;
+            overflow-y: auto;
+            text-align: left;
+            margin: 25px 0;
+            padding-right: 10px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .summary-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .summary-q {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .status-correct { background: #d1fae5; color: #065f46; }
+        .status-wrong { background: #fee2e2; color: #991b1b; }
+
+        .summary-exp {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .hide { display: none !important; }
+
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="start-screen" class="start-screen">
+            <h1>Economics Review Quiz Show</h1>
+            <p class="subtitle">Master Grade 9 Araling Panlipunan (Term 1) • 50 Key Concept Questions</p>
+            <button class="btn-action" onclick="quizApp.start()">Start Challenge</button>
+        </div>
+
+        <div id="quiz-screen" class="hide">
+            <div class="header-meta">
+                <span id="question-counter">Question 1 of 50</span>
+                <span id="score-counter">Score: 0</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+
+            <div id="question-text" class="question-text">Loading question...</div>
+
+            <div id="options-grid" class="options-grid">
+                </div>
+
+            <div id="feedback-panel" class="feedback-panel">
+                <div id="feedback-title" class="feedback-title"></div>
+                <div id="feedback-explanation" class="feedback-explanation"></div>
+                <button id="btn-next" class="btn-next" onclick="quizApp.nextQuestion()">Next ➔</button>
+            </div>
+        </div>
+
+        <div id="summary-screen" class="summary-screen hide">
+            <h1>Performance Summary</h1>
+            <p id="final-score" class="subtitle">You scored 0 out of 50</p>
+            
+            <h3>Comprehensive Breakdown of Everything</h3>
+            <div id="summary-scrollbox" class="summary-scrollbox">
+                </div>
+
+            <button class="btn-action" onclick="window.location.reload()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // 50-Question Master Data Array matching all keyword inputs for Term 1 AP 9
+        const quizData = [
+            {
+                q: "What is the primary definition of Economics as a social science?",
+                options: ["Managing infinite natural wealth to stop global poverty.", "Allocating scarce resources to satisfy unlimited human needs and wants.", "Calculating taxes and currency printing rates for governments.", "The process of setting maximum prices on luxury goods."],
+                correct: 1,
+                exp: "Economics is fundamentally the study of allocation—how society chooses to distribute its limited resources to fulfill humanity's boundless wants and needs."
+            },
+            {
+                q: "Which Greek root terms form the word 'Economics'?",
+                options: ["Oikos and Nomos", "Polis and Kratos", "Agora and Sophia", "Oikos and Logos"],
+                correct: 0,
+                exp: "It originates from 'Oikonomia', where 'Oikos' means household and 'Nomos' means system of laws or management."
+            },
+            {
+                q: "How does Scarcity (Kakapusan) fundamentally differ from a Shortage (Kakulangan)?",
+                options: ["Shortage is a permanent natural state, scarcity is artificial.", "Scarcity is permanent due to finite resources, whereas shortage is temporary.", "There is no functional distinction between both terms.", "Scarcity only affects developing countries while shortages hit everyone."],
+                correct: 1,
+                exp: "Scarcity (Kakapusan) is a permanent reality because resources are physically limited. Shortage (Kakulangan) is a temporary market condition where current demand outpaces supply."
+            },
+            {
+                q: "A temporary lack of local red onions due to a recent storm disruption is best classified as a:",
+                options: ["Scarcity", "Surplus", "Shortage", "Subsidy"],
+                correct: 2,
+                exp: "Since the lack of onions is caused by a passing event (the storm) and can eventually be balanced out, it is a temporary shortage."
+            },
+            {
+                q: "What are the four basic economic questions every society must answer to handle allocation?",
+                options: ["What, How, For Whom, and How Much to produce?", "Who pays, Who prints, Who delivers, and Who consumes?", "When, Where, Why, and How to construct retail businesses?", "Which imports, Which exports, Which taxes, and Which regulations to use?"],
+                correct: 0,
+                exp: "To resolve allocation efficiently, a society must determine: What to produce, How to produce, For whom to produce, and How much to produce."
+            },
+            {
+                q: "Which economic system relies completely on traditional customs and beliefs to decide production?",
+                options: ["Market Economy", "Command Economy", "Traditional Economy", "Mixed Economy"],
+                correct: 2,
+                exp: "Traditional economies rely heavily on heritage, ancestral habits, and customary methods to manage survival and resource distribution."
+            },
+            {
+                q: "In which system does the government exercise complete ownership and control over all economic decisions?",
+                options: ["Market Economy", "Command Economy", "Mixed Economy", "Traditional Economy"],
+                correct: 1,
+                exp: "In a Command Economy, a central governing authority commands what is made, how it is made, and who receives it."
+            },
+            {
+                q: "A Market Economy operates primarily through which system?",
+                options: ["Strict price caps imposed by local city boards.", "Decentralized decisions by buyers and sellers guided by prices.", "Barter transactions supervised by native elders.", "Complete ownership of businesses by non-profit entities."],
+                correct: 1,
+                exp: "Market economies feature decentralized choices where interactions between buyers (demand) and sellers (supply) establish price signals."
+            },
+            {
+                q: "The Philippines utilizes a blend of private business freedom and regulatory laws. This represents a:",
+                options: ["Traditional Economy", "Command Economy", "Mixed Economy", "Pure Market Economy"],
+                correct: 2,
+                exp: "A Mixed Economy merges market-driven private actions with government interventions to protect public interests."
+            },
+            {
+                q: "What is Alokasyon (Allocation) in the context of economics?",
+                options: ["The process of inflating asset valuations.", "The mechanism of distributing limited resources to address specific needs.", "A law requiring retail prices to stay unchangeable.", "The study of traditional household customs."],
+                correct: 1,
+                exp: "Alokasyon refers to the organized system or mechanism used to assign and distribute finite resources among competing uses."
+            },
+            {
+                q: "What process transforms raw factors (Land, Labor, Capital, Entrepreneurship) into goods and services?",
+                options: ["Consumption", "Alokasyon", "Production", "Inflation"],
+                correct: 2,
+                exp: "Production combines raw resources (inputs) into finished commodities or services (outputs) needed by households."
+            },
+            {
+                q: "What is the direct economic contribution of production to households?",
+                options: ["It keeps prices artificially high.", "It generates employment, livelihood, and household income.", "It prevents shortages by eliminating demand completely.", "It makes inflation impossible."],
+                correct: 1,
+                exp: "Production creates jobs and outputs, driving the livelihood and steady income flow (Kabuhayan at kita) of families."
+            },
+            {
+                q: "What is the economic purpose of a Cooperative (Kooperatiba)?",
+                options: ["To maximize corporate stock market valuations.", "To form a state-owned command center.", "To pool member resources to provide affordable goods and services mutual benefit.", "To enforce national price ceilings during disasters."],
+                correct: 2,
+                exp: "Cooperatives are member-owned associations designed to help members access more affordable goods, credit, or tools cooperatively."
+            },
+            {
+                q: "Promoting products using media, celebrities, and creative messaging to drive sales is called:",
+                options: ["Pangagaya", "Pag-aanunsyo", "Alokasyon", "Subsidy"],
+                correct: 1,
+                exp: "Pag-aanunsyo (Advertising) is the deliberate promotion of goods to inform consumers and influence their purchasing choices."
+            },
+            {
+                q: "Buying a specific item because it is currently viral or endorsed by your favorite idol is an example of:",
+                options: ["Mapanuring Kamalayan", "Pangagaya (Bandwagon Effect)", "Pagmamalasakit sa Panlipunan", "Traditional Allocation"],
+                correct: 1,
+                exp: "Pangagaya (Imitation/Bandwagon) occurs when consumers buy items because they are popular, trending, or widely adopted."
+            },
+            {
+                q: "What consumer trait involves analyzing price, ingredients, and total utility before checking out an item?",
+                options: ["Pangagaya", "Mapanuring Kamalayan (Critical Awareness)", "Social Conformity", "Brand Loyalty"],
+                correct: 1,
+                exp: "Mapanuring Kamalayan involves thinking critically about the value, safety, and price of a product prior to purchasing."
+            },
+            {
+                q: "A consumer who considers the environmental impact or working conditions of a manufacturer exhibits:",
+                options: ["Mapanuring Kamalayan", "Pagmamalasakit sa Panlipunan (Social Concern)", "Imitative Consumption", "Command Mentality"],
+                correct: 1,
+                exp: "Pagmamalasakit sa Panlipunan means showing concern for how your personal consumption affects the broader society, community, and ecosystem."
+            },
+            {
+                q: "Which landmark law is known as the 'Consumer Act of the Philippines'?",
+                options: ["Republic Act 7394", "Republic Act 7181", "Article 1546", "The Price Tag Law"],
+                correct: 0,
+                exp: "Republic Act 7394 is the comprehensive Consumer Act of the Philippines designed to protect buyers from fraud, hazards, and unfair sales practices."
+            },
+            {
+                q: "Under Article 1546 of the Civil Code of the Philippines, what legal protection is given to a buyer?",
+                options: ["The right to get items completely for free if delayed.", "Sellers are legally bound to honor explicit promises or warranties made about a product.", "A guarantee that taxes will not apply to retail goods.", "The prohibition of all forms of advertisement."],
+                correct: 1,
+                exp: "Article 1546 dictates that any express affirmation of fact or promise by a seller regarding the item's condition creates a binding warranty."
+            },
+            {
+                q: "What does the Price Tag Law explicitly require retail merchants to do?",
+                options: ["Change prices every hour based on supply trends.", "Attach clear, visible price tags to all retail items for consumer transparency.", "Sell items below wholesale cost.", "Keep prices completely secret until checkout."],
+                correct: 1,
+                exp: "The Price Tag Law mandates that items must have clear, upfront price markings to prevent hidden fees and protect buyers from price manipulation."
+            },
+            {
+                q: "State the Law of Demand.",
+                options: ["As price rises, quantity demanded rises.", "As price rises, quantity demanded falls, assuming all other factors remain constant.", "Price and quantity demanded move in the exact same direction.", "Demand dictates that supply will never shift."],
+                correct: 1,
+                exp: "The Law of Demand indicates an inverse (opposite) relationship: higher prices lead to lower quantity demanded ($P\\uparrow \\Rightarrow Q_d\\downarrow$)."
+            },
+            {
+                q: "State the Law of Supply.",
+                options: ["As price rises, quantity supplied falls.", "As price falls, quantity supplied rises.", "As price rises, quantity supplied rises, assuming other factors remain constant.", "Supply moves inversely with price changes."],
+                correct: 2,
+                exp: "The Law of Supply establishes a direct relationship: higher prices incentivize producers to supply more goods to boost profit ($P\\uparrow \\Rightarrow Q_s\\uparrow$)."
+            },
+            {
+                q: "What market condition exists when Quantity Supplied exceeds Quantity Demanded ($Q_s > Q_d$)?",
+                options: ["Shortage", "Surplus", "Equilibrium", "Inflation"],
+                correct: 1,
+                exp: "A Surplus (Kalabisan) occurs when production surpasses buyer demand, typically when market prices are set too high."
+            },
+            {
+                q: "What market condition occurs when Quantity Demanded exceeds Quantity Supplied ($Q_d > Q_s$)?",
+                options: ["Surplus", "Shortage", "Deflation", "Subsidy"],
+                correct: 1,
+                exp: "A Shortage (Kakulangan) happens when consumers want to purchase more than what is available, often when prices are below market equilibrium."
+            },
+            {
+                q: "What is a Subsidy?",
+                options: ["A tax penalty levied on luxury business conglomerates.", "Financial assistance from the government to producers to keep production costs and retail prices lower.", "The legal seizure of illegal goods.", "An international tariff placed on imported food items."],
+                correct: 1,
+                exp: "Subsidies are financial supports given by governments to local producers (like farmers) to lower production costs and maintain stable consumer prices."
+            },
+            {
+                q: "What is Inflation?",
+                options: ["A sudden increase in the total population of workers.", "The continuous, generalized increase in the overall price level of goods and services over time.", "The drop in prices during an economic recession.", "A type of consumer protection law."],
+                correct: 1,
+                exp: "Inflation represents a sustained upward movement in prices across the economy, reducing the purchasing power of money over time."
+            },
+            {
+                q: "If the price of a luxury bag goes from ₱2,000 to ₱5,000, what happens to the Quantity Demanded according to the Law of Demand?",
+                options: ["It will increase.", "It will decrease.", "It will remain exactly the same.", "It will immediately hit zero."],
+                correct: 1,
+                exp: "According to the Law of Demand, as the price increases, the quantity demanded will drop due to affordability and substitution effects."
+            },
+            {
+                q: "A farmer receives a government grant for cheap fertilizers. This is an example of what concept?",
+                options: ["Inflation", "Price Tag implementation", "Subsidy", "Surplus creation"],
+                correct: 2,
+                exp: "Financial aid provided by the state to support production costs is called a subsidy."
+            },
+            {
+                q: "If a retail store refuses to show prices on its products and charges customers based on their appearance, it violates:",
+                options: ["Article 1546 exclusively", "The Price Tag Law", "Traditional allocation guidelines", "The Law of Supply"],
+                correct: 1,
+                exp: "Hiding or omitting clear pricing markings directly violates the Price Tag Law, which requires upfront transparency."
+            },
+            {
+                q: "Which factor of production encompasses factories, machinery, and tools used by workers?",
+                options: ["Land", "Labor", "Capital", "Entrepreneurship"],
+                correct: 2,
+                exp: "Capital consists of man-made physical resources—such as equipment, structures, and machinery—used to generate other goods."
+            },
+            {
+                q: "The basic condition of having limited resources against unlimited human desires is known as:",
+                options: ["Shortage", "Scarcity", "Surplus", "Inflation"],
+                correct: 1,
+                exp: "This defines the universal problem of Scarcity, which exists independently of short-term market fluctuations."
+            },
+            {
+                q: "When a customer demands a refund because a laptop does not function as promised by the dealer, they can cite:",
+                options: ["The Price Tag Law", "Article 1546 of the Civil Code", "Traditional economic customs", "The Law of Supply curve"],
+                correct: 1,
+                exp: "Article 1546 governs express warranties, making sellers legally accountable for claims and quality promises they offer."
+            },
+            {
+                q: "On a standard graph, the Demand curve slopes in which direction?",
+                options: ["Upward from left to right", "Downward from left to right", "Perfectly horizontal", "Perfectly vertical"],
+                correct: 1,
+                exp: "The demand curve slopes downward because of the inverse relationship between price and quantity demanded."
+            },
+            {
+                q: "On a standard graph, the Supply curve slopes in which direction?",
+                options: ["Downward from left to right", "Upward from left to right", "Perfectly horizontal", "It has no slope"],
+                correct: 1,
+                exp: "The supply curve slopes upward, reflecting how higher prices encourage suppliers to produce more."
+            },
+            {
+                q: "What happens to the purchasing power of your money when unexpected high inflation hits?",
+                options: ["It increases substantially.", "It decreases.", "It stays exactly the same.", "It instantly stabilizes the market."],
+                correct: 1,
+                exp: "Inflation drives up general prices, meaning each unit of currency can buy fewer goods, thereby lowering your purchasing power."
+            },
+            {
+                q: "Which economic system leaves decisions entirely to the interaction of self-interested buyers and sellers?",
+                options: ["Command Economy", "Pure Market Economy", "Traditional Economy", "Mixed Economy"],
+                correct: 1,
+                exp: "A pure market economy functions via unregulated price mechanisms driven by individual market choices."
+            },
+            {
+                q: "If a factory produces thousands of shoes but consumers find them too expensive and stop buying, the market results in a:",
+                options: ["Shortage", "Surplus", "Subsidy", "Deficit"],
+                correct: 1,
+                exp: "When the quantity supplied exceeds the quantity demanded at a given price level, an unsold surplus accumulates."
+            },
+            {
+                q: "Why is a system of 'Alokasyon' necessary for every single nation?",
+                options: ["To ensure everyone receives the exact same salary.", "Because resources are scarce while wants are infinite.", "To stop businesses from competing.", "To eliminate international trade completely."],
+                correct: 1,
+                exp: "Allocation systems are vital because no nation possesses enough resources to satisfy every single citizen desire; selection is mandatory."
+            },
+            {
+                q: "Which of the following is an example of 'Produksyon ng Serbisyo' (Production of Services)?",
+                options: ["Baking a loaf of bread.", "A teacher delivering a classroom lecture.", "Manufacturing a smartphone.", "Harvesting rice crops."],
+                correct: 1,
+                exp: "Services involve non-tangible tasks or expertise provided by individuals, such as teaching, healthcare, or repairs."
+            },
+            {
+                q: "An advertisement features a famous athlete stating a shoe brand makes them run twice as fast. This strategy relies on:",
+                options: ["Mapanuring Kamalayan", "Pag-aanunsyo to trigger emotional desire", "The law of supply shifts", "Traditional resource tracking"],
+                correct: 1,
+                exp: "This is a classic advertising method designed to sway consumer preferences through celebrity influence."
+            },
+            {
+                q: "When market demand matches market supply perfectly, the market achieves a state of:",
+                options: ["Surplus", "Shortage", "Equilibrium", "Inflation"],
+                correct: 2,
+                exp: "Equilibrium is reached when the quantity buyers want to buy equals the quantity sellers want to sell."
+            },
+            {
+                q: "If a government orders all bakeries to sell bread at ₱5 despite rising wheat costs, what market condition will likely form?",
+                options: ["Surplus", "Shortage", "Deflation", "Equilibrium"],
+                correct: 1,
+                exp: "Artificially low price ceilings encourage demand while discouraging supply, causing a shortage."
+            },
+            {
+                q: "Who represents the 'Demand' side of the market economy?",
+                options: ["Producers and factories", "Consumers and households", "Government tax collectors", "Wholesale distributors"],
+                correct: 1,
+                exp: "Consumers and households represent the demand side, seeking to acquire goods and services to satisfy needs."
+            },
+            {
+                q: "Who represents the 'Supply' side of the market economy?",
+                options: ["Consumers", "Producers, business firms, and sellers", "The central bank officials", "Non-profit consumer advocacy groups"],
+                correct: 1,
+                exp: "Producers and firms constitute the supply side, creating and bringing goods to market for sale."
+            },
+            {
+                q: "What does 'ceteris paribus' mean when analyzing economic laws?",
+                options: ["All other factors remain constant.", "Everything changes at the same time.", "The government controls the variables.", "The market is in an permanent surplus."],
+                correct: 0,
+                exp: "'Ceteris paribus' is a Latin phrase meaning 'all other things being equal,' which isolates the relationship between price and quantity."
+            },
+            {
+                q: "A person checks a product label to ensure it has an official safety certification before buying. This demonstrates:",
+                options: ["Pangagaya", "Mapanuring Kamalayan", "Traditional distribution", "Command economics"],
+                correct: 1,
+                exp: "Verifying quality and safety credentials is a key part of practicing mapanuring kamalayan (critical awareness)."
+            },
+            {
+                q: "Which factor of production represents the human effort exerted in creating goods?",
+                options: ["Land", "Labor", "Capital", "Entrepreneurship"],
+                correct: 1,
+                exp: "Labor represents the physical, mental, and technical human work required to convert inputs into outputs."
+            },
+            {
+                q: "Which factor of production introduces innovation, organizes resources, and assumes business risks?",
+                options: ["Land", "Labor", "Capital", "Entrepreneurship"],
+                correct: 3,
+                exp: "Entrepreneurship drives production by organizing land, labor, and capital to innovate and run businesses."
+            },
+            {
+                q: "When a local cooperative buys agricultural inputs in bulk to sell them cheaper to local farmers, it directly supports their:",
+                options: ["Inflation limits", "Livelihood and household income (Kabuhayan at kita)", "Price tag exemptions", "Traditional bartering skills"],
+                correct: 1,
+                exp: "By offering more affordable production inputs, cooperatives help sustain the livelihoods and net incomes of households."
+            },
+            {
+                q: "RA 7394 ensures protection against hazardous products. This directly safeguards which consumer right?",
+                options: ["Right to luxury items", "Right to safety and product quality", "Right to avoid all forms of taxation", "Right to copy patented designs"],
+                correct: 1,
+                exp: "The primary pillar of the Consumer Act (RA 7394) is protecting the health and safety of consumers against defective or hazardous products."
+            }
+        ];
+
+        // Quiz App State Engine
+        class QuizEngine {
+            constructor(data) {
+                this.questions = data;
+                this.currentIndex = 0;
+                this.score = 0;
+                this.userLogs = []; // Stores performance for final comprehensive review panel
+            }
+
+            start() {
+                document.getElementById('start-screen').classList.add('hide');
+                document.getElementById('quiz-screen').classList.remove('hide');
+                this.loadQuestion();
+            }
+
+            loadQuestion() {
+                // Reset UI panel
+                document.getElementById('feedback-panel').className = "feedback-panel";
+                document.getElementById('feedback-panel').style.display = "none";
+                
+                const currentQ = this.questions[this.currentIndex];
+                
+                // Update Meta counters
+                document.getElementById('question-counter').innerText = `Question ${this.currentIndex + 1} of ${this.questions.length}`;
+                document.getElementById('score-counter').innerText = `Score: ${this.score}`;
+                
+                // Update progress bar
+                const percent = ((this.currentIndex) / this.questions.length) * 100;
+                document.getElementById('progress-fill').style.width = `${percent}%`;
+
+                // Set Text
+                document.getElementById('question-text').innerText = currentQ.q;
+
+                // Render Options Grid
+                const grid = document.getElementById('options-grid');
+                grid.innerHTML = '';
+                
+                currentQ.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `option-btn option-btn-${idx}`;
+                    btn.innerHTML = `<strong>${this.getPrefix(idx)}</strong> ${opt}`;
+                    btn.onclick = () => this.evaluateAnswer(idx);
+                    grid.appendChild(btn);
+                });
+            }
+
+            getPrefix(idx) {
+                return ['▲', '■', '◆', '●'][idx] || '';
+            }
+
+            evaluateAnswer(selectedIndex) {
+                const currentQ = this.questions[this.currentIndex];
+                const isCorrect = (selectedIndex === currentQ.correct);
+                
+                // Lock buttons
+                const buttons = document.querySelectorAll('.options-grid button');
+                buttons.forEach(btn => btn.disabled = true);
+
+                // Log response
+                this.userLogs.push({
+                    q: currentQ.q,
+                    correct: isCorrect,
+                    exp: currentQ.exp
+                });
+
+                // Display Feedback Panel
+                const panel = document.getElementById('feedback-panel');
+                const title = document.getElementById('feedback-title');
+                const expText = document.getElementById('feedback-explanation');
+
+                if (isCorrect) {
+                    this.score++;
+                    panel.className = "feedback-panel correct";
+                    title.innerHTML = "✔ Excellent! That is Correct.";
+                    document.getElementById('score-counter').innerText = `Score: ${this.score}`;
+                } else {
+                    panel.className = "feedback-panel wrong";
+                    title.innerHTML = "✘ Incorrect choice.";
+                }
+
+                expText.innerText = currentQ.exp;
+                panel.style.display = "block";
+            }
+
+            nextQuestion() {
+                this.currentIndex++;
+                if (this.currentIndex < this.questions.length) {
+                    this.loadQuestion();
+                } else {
+                    this.showSummary();
+                }
+            }
+
+            showSummary() {
+                document.getElementById('quiz-screen').classList.add('hide');
+                document.getElementById('summary-screen').classList.remove('hide');
+                
+                document.getElementById('final-score').innerText = `You scored ${this.score} out of ${this.questions.length} (${Math.round((this.score/this.questions.length)*100)}%)`;
+                
+                const scrollbox = document.getElementById('summary-scrollbox');
+                scrollbox.innerHTML = '';
+
+                this.userLogs.forEach((log, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'summary-item';
+                    
+                    const statusClass = log.correct ? 'status-correct' : 'status-wrong';
+                    const statusText = log.correct ? 'CORRECT' : 'INCORRECT';
+
+                    item.innerHTML = `
+                        <div class="summary-q">${index + 1}. ${log.q}</div>
+                        <span class="summary-status ${statusClass}">${statusText}</span>
+                        <div class="summary-exp"><strong>Detailed Rationale:</strong> ${log.exp}</div>
+                    `;
+                    scrollbox.appendChild(item);
+                });
+            }
+        }
+
+        // Initialize App
+        const quizApp = new QuizEngine(quizData);
+    </script>
+</body>
+</html>
